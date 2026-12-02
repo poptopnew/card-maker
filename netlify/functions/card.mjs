@@ -14,7 +14,7 @@ export default async (request) => {
       if(typeof html!=='string'||html.length<100||html.length>6_000_000||!html.startsWith('<!doctype html>'))return Response.json({error:'Invalid or oversized card.'},{status:400});
       const id=randomUUID();
       await store.set(id,html,{metadata:{created:new Date().toISOString()}});
-      return Response.json({url:`/c/${id}`},{status:201,headers:{'Cache-Control':'no-store'}});
+      return Response.json({url:`/.netlify/functions/card?id=${id}`},{status:201,headers:{'Cache-Control':'no-store'}});
     }
     if(request.method==='GET'){
       const id=new URL(request.url).searchParams.get('id');

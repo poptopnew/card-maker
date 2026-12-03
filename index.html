@@ -54,6 +54,8 @@
 }
 
 .book .left-page .inside-art{width:25% !important;height:25% !important;max-width:25% !important;max-height:25% !important;object-fit:contain;display:block;position:absolute;top:37.5%;left:37.5%}
+
+.scene .portrait[style*="overflow: visible"] img{pointer-events:auto}
 </style><style>
 .crop-dialog{position:fixed;inset:0;background:#102d42c9;z-index:1000;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
 .crop-box{background:#fff;border-radius:16px;padding:18px;max-width:640px;width:100%;box-shadow:0 15px 60px #0006}
@@ -85,6 +87,7 @@ function applyDesign(){
  beach=designs[design.value];
  document.querySelectorAll('img.bg').forEach(i=>i.src=beach);
  document.querySelectorAll('.portrait').forEach(el=>{
+  el.style.overflow=design.value==='bbq'?'visible':'';
   el.style.left=design.value==='beach'?'8%':design.value==='bbq'?'66%':'62%';
   el.style.width=design.value==='beach'?'45%':'29%';
   el.style.height=design.value==='beach'?'76%':'85%';

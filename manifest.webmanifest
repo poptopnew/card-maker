@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Christmas Beach Card Maker",
-  "short_name": "Christmas Cards",
+  "name": "Aussie Card Maker",
+  "short_name": "Aussie Cards",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -85,9 +85,9 @@
 .launch-teaser{font-size:13px;margin:0 0 10px;color:#23566c}.launch-offer{margin-top:14px;padding:15px 12px;border:1px solid #c8aa65;border-radius:12px;text-align:center;background:#fffaf0}.launch-eyebrow{font-size:12px;font-weight:800;letter-spacing:.07em;color:#70561d}.launch-price{font-size:13px;margin-top:5px;color:#55616a}.launch-free{background:#111;color:#e9c86f;border-radius:9px;padding:12px 8px;margin-top:9px;font-weight:900;font-size:clamp(18px,4.5vw,24px);line-height:1.25}.launch-offer p{margin:9px 0;font-size:13px}.launch-links{display:flex;flex-direction:column;align-items:center;gap:8px}.launch-link{display:block;width:100%;max-width:350px;border-radius:10px;background:#116ba5;color:#fff;text-decoration:none;padding:12px 8px;font-weight:700}.launch-muted{font-size:12px;color:#56616c}.recipient-credit{font-size:13px;margin:18px 8px;color:#435463}.recipient-credit a{color:#116ba5}@media(max-width:550px){.launch-offer{padding:12px 9px}.launch-free{font-size:19px}}
 </style><main class="app"><div class="top"><h1>🎄 Aussie Card Maker <small style="font-size:11px;font-weight:400">Smooth page zoom</small></h1><span id="count">1 of 5</span></div><div class="steps" id="steps"></div><div class="panel">
 <section class="stage on"><h2>1. Choose your Christmas card</h2><p class="launch-teaser">Christmas offer available · No payment needed today</p><p>Choose your favourite Australian Christmas scene.</p><label for="design">Card design</label><select id="design"><option value="beach">Aussie Beach Christmas</option><option value="bbq">Aussie Backyard Christmas</option><option value="bush">Aussie Bush Christmas</option><option value="shark">Surfing with Sharks</option></select><div class="scene"><img class="bg" id="beach1" alt="Selected Christmas card design"></div></section>
-<section class="stage"><h2>2. Add your photograph</h2><p>Choose a photo from your phone gallery or computer. Drag it with one finger or your mouse to adjust the crop. Use Auto Fit to show the whole photo, or adjust the size slider. Drag to position.</p><label for="photo">Choose photo</label><input type="file" id="photo" accept="image/*"><div class="scene" id="photoScene"><img class="bg" id="beach2"><div class="portrait" id="portrait"><img id="portraitImg" alt="Your uploaded photograph"></div><span class="overlay-label">Drag photo to position</span></div><div class="row" style="margin-top:10px"><button class="secondary" id="fit">Auto Fit</button><label for="zoom">Photo size <span id="zoomValue">100%</span></label><input id="zoom" type="range" min="50" max="250" value="100" step="5"><label for="horizontal">Left / right position</label><input id="horizontal" type="range" min="-100" max="100" value="0" step="1"><label for="vertical">Up / down position</label><input id="vertical" type="range" min="-100" max="100" value="0" step="1"><button class="secondary" id="cropPhoto" type="button">✂ Crop photo first</button><button id="removeBg" type="button">✨ Remove photo background</button><button class="secondary" id="restoreBg" type="button" disabled>Restore original background</button><button class="secondary" id="reset">Reset position</button><button class="secondary" id="remove">Remove photo</button></div><p class="note">Tip: crop the photograph before removing its background. You can reopen the crop tool to adjust it.</p><p id="bgStatus" class="note" role="status" aria-live="polite">Ready to remove the background. Upload a photograph, then click Remove photo background. A status message will appear here.</p></section>
+<section class="stage"><h2>2. Add your photograph</h2><p>Choose a photo from your phone gallery or computer. Use Auto Fit to show the whole photo, then use the sliders to adjust its size and position. You can also crop your photo before adding it.</p><label for="photo">Choose photo</label><input type="file" id="photo" accept="image/*"><div class="scene" id="photoScene"><img class="bg" id="beach2"><div class="portrait" id="portrait"><img id="portraitImg" alt="Your uploaded photograph"></div><span class="overlay-label">Use sliders to position photo</span></div><div class="row" style="margin-top:10px"><button class="secondary" id="fit">Auto Fit</button><label for="zoom">Photo size <span id="zoomValue">100%</span></label><input id="zoom" type="range" min="50" max="250" value="100" step="5"><label for="horizontal">Left / right position</label><input id="horizontal" type="range" min="-100" max="100" value="0" step="1"><label for="vertical">Up / down position</label><input id="vertical" type="range" min="-100" max="100" value="0" step="1"><button class="secondary" id="cropPhoto" type="button">✂ Crop photo first</button><button id="removeBg" type="button">✨ Remove photo background</button><button class="secondary" id="restoreBg" type="button" disabled>Restore original background</button><button class="secondary" id="reset">Reset position</button><button class="secondary" id="remove">Remove photo</button></div><p class="note">Tip: crop the photograph before removing its background. You can reopen the crop tool to adjust it.</p><p id="bgStatus" class="note" role="status" aria-live="polite">Ready to remove the background. Upload a photograph, then click Remove photo background. A status message will appear here.</p></section>
 <section class="stage"><h2>3. Write your Christmas greeting</h2><label for="message">Choose a message</label><select id="message"><option value="0">Australian Christmas</option><option value="1">Traditional Christmas</option><option value="2">Family and Friends</option><option value="3">Short and Sweet</option><option value="4">Heartfelt Christmas</option><option value="5">Aussie Christmas – A "Trip in a Kilt" Poem</option><option value="6">Aussie Family – Another "Trip in a Kilt" Poem</option><option value="7">Write my own</option></select><label for="greeting">Message inside the card</label><textarea id="greeting" rows="5"></textarea><label for="sender">Your name (shown after “From”)</label><input id="sender" placeholder="e.g. Paul" maxlength="80"><div class="inside"><div class="greet" id="liveGreet"></div><div class="from" id="liveFrom">From</div></div></section>
-<section class="stage"><h2>4. Open your card</h2><p>Music starts automatically when you open the card.</p><div class="row"><button class="secondary" id="stop">■ Stop music</button></div><p class="note">Your chosen Christmas jingle plays when the card opens.</p><button id="openCard">Open my card</button><div id="opening" class="hide" style="margin-top:14px"><div class="card-theatre"><div class="book" id="openingBook"><div class="right-page"><div class="greet" id="openGreet"></div><div class="from" id="openFrom"></div></div><div class="cover-leaf"><div class="front"><img class="bg" alt="Christmas beach front cover"><div class="portrait previewPortrait"><img alt="Your photo"></div><div class="cover-title">Merry Christmas</div></div><div class="left-page"><img class="inside-art" alt="Australian bottlebrush flowers and gum nuts"></div></div></div></div></div><div id="previewFocus" class="greeting-focus hide"><div class="inside"><div class="greet"></div><div class="from"></div></div></div></section>
+<section class="stage"><h2>4. Open your card</h2><p>Music starts automatically when you open the card.</p><div class="row"><button class="secondary" id="stop">■ Stop music</button></div><p class="note">Your chosen Christmas jingle plays when the card opens.</p><p class="note" id="moveTitleHint">After opening the card, touch or click its front-cover heading and drag it away from your photo.</p><button id="openCard">Open my card</button><div id="opening" class="hide" style="margin-top:14px"><div class="card-theatre"><div class="book" id="openingBook"><div class="right-page"><div class="greet" id="openGreet"></div><div class="from" id="openFrom"></div></div><div class="cover-leaf"><div class="front"><img class="bg" alt="Christmas beach front cover"><div class="portrait previewPortrait"><img alt="Your photo"></div><div class="cover-title">Merry Christmas</div></div><div class="left-page"><img class="inside-art" alt="Australian bottlebrush flowers and gum nuts"></div></div></div></div></div><div id="previewFocus" class="greeting-focus hide"><div class="inside"><div class="greet"></div><div class="from"></div></div></div></section>
 <section class="stage"><h2>5. Save or send your card</h2><p>This is the opening experience the recipient would see.</p><div class="card-theatre"><div class="book" id="finalBook"><div class="right-page"><div class="greet" id="finalGreet"></div><div class="from" id="finalFrom"></div></div><div class="cover-leaf"><div class="front"><img class="bg" alt="Christmas beach front cover"><div class="portrait previewPortrait"><img alt="Your photo"></div><div class="cover-title">Merry Christmas</div></div><div class="left-page"><img class="inside-art" alt="Australian bottlebrush flowers and gum nuts"></div></div></div></div><div class="launch-offer" id="launchOffer"><div class="launch-eyebrow">🎄 CHRISTMAS LAUNCH GIFT</div><div class="launch-price">Planned card price: $2 AUD</div><div class="launch-free">YOUR CHRISTMAS CARD IS FREE!</div><p>No payment or registration required.</p><div class="launch-links"><a href="https://reminiscingmylife.com/" target="_blank" rel="noopener noreferrer" class="launch-link">Visit our sister website, "Reminiscing My Life" to receive your discount code</a><span class="launch-muted"></span></div></div><div class="row" style="margin-top:14px"><button id="saveCard">⬇ Save my card</button><button id="shareCard">🔗 Create sharing link</button></div><p id="saveStatus" class="note" role="status">Save your card or create a link to send to family and friends.</p><div id="shareResult" class="hide" style="margin-top:12px"><label for="shareLink">Your Christmas card link</label><input id="shareLink" type="text" readonly><div class="row"><button id="copyLink" class="secondary">Copy link</button><button id="nativeShare" class="secondary">More sharing options</button><button id="whatsappShare" class="secondary">WhatsApp</button><button id="messengerShare" class="secondary">Messenger</button><button id="outlookShare" class="secondary">Outlook</button><button id="emailShare" class="secondary">Email</button></div><p class="note">Anyone with this link can view your card and photograph. Share it only with people you trust.</p></div></section>
 <div class="actions"><button class="secondary" id="back" disabled>← Back</button><button id="next">Next →</button></div></div></main><div id="cropDialog" class="crop-dialog hide" role="dialog" aria-modal="true" aria-labelledby="cropHeading">
  <div class="crop-box"><h2 id="cropHeading">Crop your photograph</h2><p class="small">Drag the corners of the crop box to choose exactly what to keep. Drag inside the box to move it.</p>
@@ -216,6 +216,7 @@ function animateBook(id){
 }
 document.getElementById('openCard').onclick=()=>{
  const b=resetOpeningCard();
+ applyCardTitlePosition();
  const run=openingRun;
  playMusic();
  // Allow the browser to paint the closed cover before unfolding it.
@@ -239,6 +240,7 @@ async function buildRecipientHTML(){
   let photoData='';
   if(url){const imageBlob=await fetch(url).then(r=>{if(!r.ok)throw new Error('Photo unavailable');return r.blob()});photoData=await fileAsDataURL(imageBlob);}
   const sourceCSS=document.querySelector('style').textContent;
+  applyCardTitlePosition();
   const exportBook=document.getElementById('finalBook').cloneNode(true);
   exportBook.classList.remove('opened');
   exportBook.style.removeProperty('transform');
@@ -391,4 +393,45 @@ document.getElementById('nativeShare').onclick=async()=>{
  else document.getElementById('copyLink').click();
 };
 
-</script><script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('/sw.js').catch(console.error);</script></html>
+</script><script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('/sw.js').catch(console.error);
+// Front-cover heading placement: controls are available in Step 4.
+let cardTitleTop=5, cardTitleShift=0;
+function applyCardTitlePosition(){
+ document.querySelectorAll('.cover-title').forEach(el=>{
+   el.style.top=cardTitleTop+'%';
+   el.style.left=(7+cardTitleShift)+'%';
+   el.style.right=(7-cardTitleShift)+'%';
+   el.style.bottom='auto';
+   el.style.touchAction='none';
+   el.style.cursor='grab';
+ });
+}
+let titleDrag=null;
+document.addEventListener('pointerdown',e=>{
+ const title=e.target.closest('.cover-title');
+ if(!title || !title.closest('#openingBook, #finalBook'))return;
+ const cover=title.closest('.front');
+ if(!cover)return;
+ const rect=cover.getBoundingClientRect();
+ titleDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,top:cardTitleTop,shift:cardTitleShift,width:rect.width,height:rect.height};
+ title.setPointerCapture(e.pointerId);
+ title.style.cursor='grabbing';
+ e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+ if(!titleDrag || e.pointerId!==titleDrag.id)return;
+ const d=titleDrag;
+ cardTitleTop=Math.max(0,Math.min(88,d.top+100*(e.clientY-d.startY)/d.height));
+ cardTitleShift=Math.max(-35,Math.min(35,d.shift+100*(e.clientX-d.startX)/d.width));
+ applyCardTitlePosition();
+ e.preventDefault();
+},{passive:false});
+function finishTitleDrag(e){
+ if(titleDrag && e.pointerId===titleDrag.id){titleDrag=null;}
+}
+document.addEventListener('pointerup',finishTitleDrag);
+document.addEventListener('pointercancel',finishTitleDrag);
+// Keep the selected heading position when the preview cover is refreshed.
+new MutationObserver(()=>applyCardTitlePosition()).observe(document.getElementById('openingBook').parentElement,{childList:true});
+applyCardTitlePosition();
+</script></html>

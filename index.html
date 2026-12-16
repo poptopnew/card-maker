@@ -200,6 +200,29 @@
 @media(prefers-reduced-motion:reduce){#mainActions .promo-arrow{animation:none!important}}
  .simplified-share{justify-content:center;gap:8px}.simplified-share #copyLink,.simplified-share #nativeShare{flex:1;max-width:240px;padding:12px 8px}.simplified-share.native-available #whatsappShare,.simplified-share.native-available #messengerShare,.simplified-share.native-available #outlookShare,.simplified-share.native-available #emailShare{display:none}.simplified-share:not(.native-available) #nativeShare{display:none}
 .from:empty{display:none!important}
+</style><style id="hallmark-equal-halves-preview">
+/* View Entire Card only: equal-height front photograph and written greeting.
+   Preserve the original photograph ratio; do not change printable A4 layout. */
+.entire-card-dialog[open]{justify-content:center;gap:10px;padding:12px}
+.entire-card-sheet{
+  width:min(96%,900px,calc((100dvh - 112px)*1844/1706));
+  height:auto;aspect-ratio:1844/1706;
+  max-height:calc(100dvh - 105px);
+  flex:0 1 auto;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+}
+.entire-card-cover{width:100%;height:100%;aspect-ratio:1844/853;min-height:0;overflow:hidden}
+.entire-card-message{height:100%;min-height:0;overflow-y:auto;flex:none;padding:clamp(12px,3vw,30px);gap:clamp(5px,1.5vw,14px)}
+.entire-card-message .greet,.entire-card-message .from{max-width:100%}
+.entire-card-controls{margin-top:0;padding-top:0}
+@media(min-width:801px) and (min-height:451px){
+ .entire-card-dialog[open]{justify-content:center;padding:12px;gap:10px}
+ .entire-card-sheet{width:min(96%,900px,calc((100dvh - 112px)*1844/1706));height:auto;max-height:calc(100dvh - 105px);flex:0 1 auto}
+ .entire-card-message{padding:clamp(14px,3vw,32px);gap:clamp(5px,1.5vw,14px)}
+ .entire-card-controls{margin-top:0;padding-top:0}
+}
+@media(max-height:450px){
+ .entire-card-sheet{width:min(96%,calc((100dvh - 68px)*1844/1706));height:auto;max-height:calc(100dvh - 62px)}
+}
 </style><main class="app"><div class="top"><h1>🎄 Aussie Card Maker</h1><span id="count">1 of 5</span></div><div class="steps" id="steps"></div><div class="panel">
 <section class="stage on"><h2>1. Choose your Christmas card</h2><p class="launch-teaser">Christmas special – Create and send your card for free!</p><p>Choose your favourite Australian Christmas scene.</p><label for="design">Card design</label><select id="design"><option value="beach">Aussie Beach Christmas</option><option value="bbq">Aussie Backyard Christmas</option><option value="bush">Aussie Bush Christmas</option><option value="shark">Surfing with Sharks</option><option value="sydney">Sydney in Days Gone By</option><option value="melbourne">Melbourne – Yarra River</option><option value="koala">Aussie Koala</option><option value="gardens">Sydney Botanic Gardens</option><option value="harbour">Sydney Harbour</option><option value="cat">A Purr-fect Christmas</option><option value="yarraNight">Melbourne by Night</option><option value="dog">A Doggy Christmas</option><option value="santa">Meet Santa</option><option value="christmasHome">Christmas at Home</option></select><div class="scene"><img class="bg" id="beach1" alt="Selected Christmas card design"></div></section>
 <section class="stage"><h2 id="photoStepHeading">2. Add your photograph</h2><ol style="font-size:14px;line-height:1.35;margin:6px 0 10px;padding-left:22px"><li>Choose a photo from your phone gallery or computer.</li><li>Crop your photo if needed.</li><li>Remove the photo background.</li><li>Adjust the photo size and position using the sliders below.</li></ol><div id="surfPose" class="hide" style="margin:10px 0 14px;padding:12px;border:1px solid #d4c39a;border-radius:10px;background:#fff8e8;color:#302718"><div style="display:flex;align-items:center;gap:12px"><div style="flex:0 0 38%;max-width:180px"><img alt="Surfing pose with knees bent and arms out for balance" style="width:100%;height:auto;display:block;border-radius:4px" src="backgrounds/surf-pose-guide.webp"></div><div style="flex:1;min-width:0;font-size:15px;line-height:1.45"><strong style="display:block;margin-bottom:4px">Strike a surfing pose!</strong>Stand sideways on a flat floor, feet apart, knees slightly bent and arms out for balance. Ask someone to take a full-body photo, including your feet. Only pose if comfortable.</div></div></div><label for="photo">Choose photo</label><input type="file" id="photo" accept="image/*"><div class="scene" id="photoScene"><img class="bg" id="beach2"><div class="portrait" id="portrait"><img id="portraitImg" alt="Your uploaded photograph"></div><span class="overlay-label">Use sliders to position photo</span></div><div class="row" style="margin-top:10px"><button class="secondary" id="fit">Auto Fit</button><label for="zoom">Photo size <span id="zoomValue">100%</span></label><input id="zoom" type="range" min="50" max="250" value="100" step="5"><label for="horizontal">Left / right position</label><input id="horizontal" type="range" min="-100" max="100" value="0" step="1"><label for="vertical">Up / down position</label><input id="vertical" type="range" min="-100" max="100" value="0" step="1"><button class="secondary" id="cropPhoto" type="button">✂ Crop photo</button><button id="removeBg" type="button">✨ Remove photo background</button><button class="secondary" id="restoreBg" type="button" disabled>Restore original background</button><button class="secondary" id="reset">Reset position</button><button class="secondary" id="remove">Remove photo</button></div><p class="note">Can’t see your photo? Tap Auto Fit.</p><p id="bgStatus" class="note" role="status" aria-live="polite">Choose a photo to begin.</p></section>
@@ -240,7 +263,7 @@ fetch('./greetings.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Gree
  const oldValue=message.value, oldText=greeting.value, oldPreset=msgs[+oldValue], custom=+oldValue>=msgs.length;
  const oldTitle=message.selectedOptions[0]?.textContent;
  // Keep existing editable presets and add the approved pet greetings exactly once.
- items=items.filter(x=>!petGreetings.some(p=>p.title===x.title)).map(x=>({...x,title:x.title==='Aussie Family – Reminiscing My Life Poem'?'Aussie Family – A \"Reminiscing My Life\" Poem':x.title})).concat(petGreetings);
+ items=items.filter(x=>!petGreetings.some(p=>p.title===x.title)).map(x=>({...x,title:/^Aussie Family\s*[–-]/i.test(x.title)?'Aussie Family – A \"Reminiscing My Life\" Poem':x.title})).concat(petGreetings);
  msgs=items.map(x=>x.message);
  const matched=items.findIndex(x=>x.title===oldTitle);
  message.replaceChildren(...items.map((x,i)=>new Option(x.title,String(i))),new Option('Write my own',String(msgs.length)));

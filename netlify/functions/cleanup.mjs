@@ -7,31 +7,41 @@ export default async () => {
   let checked = 0;
   let expired = 0;
   let unknown = 0;
+  let deleted = 0;
+  let errors = 0;
 
   const { blobs } = await store.list();
 
   for (const blob of blobs) {
-    const entry = await store.getMetadata(blob.key);
-    const created = Date.parse(entry?.metadata?.created);
-
     checked++;
 
-    if (!Number.isFinite(created)) {
-      unknown++;
-      continue;
-    }
+    try {
+      const entry = await store.getMetadata(blob.key);
+      const created = Date.parse(entry?.metadata?.created);
 
-    if (created <= cutoff) {
-      expired++;
+      if (!Number.isFinite(created)) {
+        unknown++;
+        continue;
+      }
+
+      if (created <= cutoff) {
+        expired++;
+        await store.delete(blob.key);
+        deleted++;
+      }
+    } catch (error) {
+      errors++;
+      console.error('Cleanup error:', error);
     }
   }
 
   console.log(JSON.stringify({
-    mode: 'REPORT ONLY',
+    mode: 'AUTOMATIC DELETION',
     checked,
     expired,
     unknown,
-    deleted: 0
+    deleted,
+    errors
   }));
 };
 

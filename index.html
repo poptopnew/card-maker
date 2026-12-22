@@ -593,7 +593,7 @@ document.getElementById('shareCard').onclick=async()=>{
 };
 document.getElementById('copyLink').onclick=async()=>{
  const link=document.getElementById('shareLink').value;
- try{await navigator.clipboard.writeText(link);document.getElementById('saveStatus').textContent='Link copied. Paste it into a message or email.';}
+ try{await navigator.clipboard.writeText(shareMessage());document.getElementById('saveStatus').textContent='Link copied. Paste it into a message or email.';}
  catch(e){const input=document.getElementById('shareLink');input.select();document.getElementById('saveStatus').textContent='Select and copy the highlighted link.';}
 };
 const shareMessage=()=> 'I made you a Christmas card!\n\n🖨️ To print, open this link on a computer.\n\n'+document.getElementById('shareLink').value;

@@ -284,7 +284,7 @@ function photoError(msg){bgStatus.textContent=msg;bgStatus.scrollIntoView({block
 async function smallPhoto(file){
  const im=new Image(),src=URL.createObjectURL(file);
  try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error("Cannot read photo"));im.src=src});
- const c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+ const c=document.createElement("canvas"),k=Math.min(1,(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?960:1600)/Math.max(im.naturalWidth,im.naturalHeight));
  c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
  c.getContext("2d").drawImage(im,0,0,c.width,c.height);
  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error("Cannot resize photo")),"image/png"));
@@ -293,16 +293,16 @@ async function smallPhoto(file){
 removeBgButton.onclick=async()=>{let phase="BG1";
  if(!photo.files||!photo.files[0]){bgStatus.textContent='Please choose a photo first.';return;}
  if(cutoutUrl){url=cutoutUrl;mode='contain';pos();restoreBgButton.disabled=false;bgStatus.textContent='Background removed. Resize and reposition the person using the existing controls.';return;}
- const job=++bgJob;removeBgButton.disabled=true;removeBgButton.textContent='Removing background…';bgStatus.textContent='Downloading the background-removal model (first time may take a while), then processing the photo on this device…';
+ const job=++bgJob;const watchdog=setTimeout(()=>{if(job!==bgJob)return;++bgJob;removeBgButton.disabled=false;removeBgButton.textContent='2. Remove My Photo Background';bgStatus.textContent=phase+': Background removal timed out. Keep your photo or retry with a smaller one.';},90000);removeBgButton.disabled=true;removeBgButton.textContent='Removing background…';bgStatus.textContent='Downloading the background-removal model (first time may take a while), then processing the photo on this device…';
  try{
    const input=await smallPhoto(croppedBlob||photo.files[0]);if(job!==bgJob)return;phase="BG2";const library=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
-   const removeBackground=library.removeBackground||library.default?.removeBackground||library.default;
+   if(job!==bgJob)return;const removeBackground=library.removeBackground||library.default?.removeBackground||library.default;
    if(typeof removeBackground!=='function')throw new Error('Background-removal model unavailable');
    phase="BG3";const blob=await removeBackground(input,{publicPath:'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/',progress:(key,current,total)=>{if(job===bgJob&&total)bgStatus.textContent='Preparing background removal: '+Math.round(current/total*100)+'%';}});
    if(job!==bgJob)return;
    cutoutUrl=URL.createObjectURL(blob);url=cutoutUrl;mode='contain';pos();restoreBgButton.disabled=false;bgStatus.textContent='Background removed. Use Photo size and position sliders to place the person on the beach.';
  }catch(err){if(job===bgJob){photoError(phase+": "+(phase==="BG1"?"Cannot prepare photo. Try a smaller JPEG.":phase==="BG2"?"Cannot load background tool. Check your connection.":"Background processing failed. Try again with a smaller photo.")+" Your photo is unchanged.");console.warn('Background removal:',err);}}
- finally{if(job===bgJob){removeBgButton.disabled=false;removeBgButton.textContent='2. Remove My Photo Background';}}
+ finally{clearTimeout(watchdog);if(job===bgJob){removeBgButton.disabled=false;removeBgButton.textContent='2. Remove My Photo Background';}}
 };
 // Real rectangular crop: resize the white selection by its corner handles.
 const cropDialog=document.getElementById('cropDialog'),cropCanvas=document.getElementById('cropCanvas'),cropViewport=document.getElementById('cropViewport');

@@ -559,15 +559,21 @@ ${"(()=>{\nconst template=card.printTemplate, {beach,photo:url,dx,dy,zoom,mode}=
   const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Aussie Christmas Card</title><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>'+sourceCSS+'\nbody{min-height:100vh}.recipient-credit{font-size:13px;color:#435463;margin:8px 4px 0;line-height:1.35}.recipient-buttons{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;margin:8px auto 0}.recipient-buttons .entire-card-actions{margin:0;min-width:0}.recipient-buttons button{font-size:clamp(12px,3.5vw,16px);padding:10px 12px;white-space:nowrap}.recipient #savedFocus{margin:8px auto}.recipient #savedFocus .inside{min-height:0;padding:clamp(16px,4vw,40px)}.recipient-credit a{color:#116ba5}.recipient{max-width:2440px;margin:auto;padding:14px;text-align:center}.recipient .card-theatre{width:100%;max-width:2400px;margin:8px auto;padding:0}.recipient .row{justify-content:center}.recipient .book{width:100%}.recipient .book.opened{width:50%}.recipient h1{font-size:clamp(22px,3vw,32px)}.recipient .portrait{border:0;background:transparent}.recipient .portrait.cutout{overflow:visible}.recipient .portrait.cutout img{object-fit:contain}.recipient #closedCover{width:100%;aspect-ratio:1844/853;position:relative;overflow:hidden;border-radius:5px}.recipient #closedCover img.bg{width:100%;height:100%;object-fit:cover}.recipient #closedCover .cover-title{position:absolute;top:5%;left:7%;right:7%;font:700 clamp(17px,3vw,32px) Georgia,serif;color:white;text-align:center;text-shadow:0 2px 7px #07334c,0 0 14px #07334c}.recipient #closedCover .portrait{position:absolute}</style><style>\n/* Page 5: confirmation replaces the save/share instruction in the same location. */\n.stage:has(#restartConfirm:not(.hide)) #saveStatus{display:none}\n.stage #restartConfirm.restart-confirm{position:relative;bottom:auto;z-index:1;margin:10px 0 12px}\n</style><style>#copyLink{transition:transform .12s}#copyLink:active{transform:translateY(3px) scale(.96)!important}#copyLink.copyOK{background:#18734b!important;color:white!important}</style></head><body><main class="recipient"><h1>🎄 A Christmas wish for you</h1><p>Tap Open my card to see your Christmas message.</p><div class="card-theatre"><div id="closedCover" class="scene">'+closedFrontMarkup+'</div>'+frontMarkup+'</div><div id="savedFocus" class="greeting-focus hide"><div class="inside"><div class="greet"></div><div class="from"></div></div></div><div class="recipient-buttons"><div id="savedEntireActions" class="entire-card-actions hide"><button type="button" id="viewSavedEntire">View Entire Card</button><button id="printCard" style="display:none!important" type="button">🖨 Print my card</button></div><button id="openSaved">Open my card</button></div><p id="saveStatus" role="status"></p></main><'+'script>'+exportScript+'<'+ '/script></body></html>';
   return doc;
 }
+const feedbackButtons=['saveCard','shareCard','copyLink'].map(id=>document.getElementById(id));
+function clearFeedback(b){if(b.initialFeedback){b.innerHTML=b.initialFeedback.label;b.style.cssText=b.initialFeedback.css;delete b.initialFeedback;}}
+function cardDone(b,label){b.initialFeedback??={label:b.innerHTML,css:b.style.cssText};b.textContent='✓ '+label;for(const [k,v] of Object.entries({background:'#39f563',color:'#092912',opacity:'1',filter:'none'}))b.style.setProperty(k,v,'important');}
+feedbackButtons.forEach(b=>b.addEventListener('click',()=>{if(b.animate)b.animate([{translate:'0 0'},{translate:'0 7px',offset:.38},{translate:'0 -2px',offset:.8},{translate:'0 0'}],340)},true));
+document.addEventListener('input',e=>{if(e.target.id!=='shareLink'&&e.target.closest('.stage'))feedbackButtons.forEach(clearFeedback)});
 document.getElementById('saveCard').onclick=async()=>{
 
  const button=document.getElementById('saveCard'),status=document.getElementById('saveStatus');
  button.disabled=true;status.textContent='Preparing your Christmas card for saving…';
  try{
   const doc=await buildRecipientHTML();
+  if(button.initialFeedback && button.lastDoc===doc && !confirm('Check Downloads first. Download another copy?')){status.textContent='Check your Downloads folder.';return;}
   const download=new Blob([doc],{type:'text/html;charset=utf-8'}),href=URL.createObjectURL(download);
   const a=document.createElement('a');a.href=href;a.download='my-aussie-christmas-card.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
-  status.textContent='Your Christmas card has been prepared for download.';
+  button.lastDoc=doc;cardDone(button,'My Card Saved');status.textContent='Download requested. Check your Downloads folder.';
  }catch(err){console.error('Save card:',err);status.textContent='Could not save the card: '+(err.message||'Unknown error');}
  finally{button.disabled=false;}
 };
@@ -585,7 +591,7 @@ document.getElementById('shareCard').onclick=async()=>{
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.url)throw new Error(result.error||'The sharing service is unavailable. Check your Netlify deployment.');
   const link=new URL(result.url,location.origin).href;
-  document.getElementById('shareLink').value=link;
+  clearFeedback(feedbackButtons[2]);cardDone(button,'Sharing Link Created');document.getElementById('shareLink').value=link;
   document.getElementById('shareResult').classList.remove('hide');
   status.textContent='Your card is online! Copy the link or share it with someone.';
  }catch(err){console.error('Share card:',err);status.textContent='Could not create link: '+(err.message||'Unknown error');}
@@ -593,7 +599,7 @@ document.getElementById('shareCard').onclick=async()=>{
 };
 document.getElementById('copyLink').onclick=async()=>{
  const link=document.getElementById('shareLink').value;
- try{await navigator.clipboard.writeText(shareMessage());const b=document.getElementById('copyLink');b.oldLabel??=b.innerHTML;clearTimeout(b.resetTimer);b.textContent='✓ Copied!';b.classList.add('copyOK');b.resetTimer=setTimeout(()=>{b.innerHTML=b.oldLabel;b.classList.remove('copyOK')},3000);document.getElementById('saveStatus').textContent='Link copied. Paste it into a message or email.';}
+ try{await navigator.clipboard.writeText(shareMessage());cardDone(feedbackButtons[2],'Copied!');document.getElementById('saveStatus').textContent='Link copied. Paste it into a message or email.';}
  catch(e){const input=document.getElementById('shareLink');input.select();document.getElementById('saveStatus').textContent='Select and copy the highlighted link.';}
 };
 const shareMessage=()=> 'I made you a Christmas card!\n\n🖨️ To print, open this link on a computer.\n\n'+document.getElementById('shareLink').value;

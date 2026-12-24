@@ -258,7 +258,7 @@ let page=0;const stages=[...document.querySelectorAll('.stage')],steps=document.
 function readyPhoto(){return !!cutoutUrl&&url===cutoutUrl}
 function gate(){if(page!==1){document.getElementById('next').disabled=false;return}const b=document.getElementById('next'),r=document.getElementById('removeBg'),ok=readyPhoto();
 b.disabled=page===1&&!ok;
-if(page===1)b.textContent=ok?'Next →':url?'Remove background first':'Choose a photo first';
+if(page===1)b.textContent=ok?'Next →':url?'Remove Photo Background':'Choose a photo first';
 if(r.classList.contains('finished')&&!ok){r.disabled=false;r.textContent='2. Remove My Photo Background'}
 r.classList.toggle('finished',ok);
 if(ok){r.disabled=true;r.textContent='✓ 2. My Photo Background Removed'}
